@@ -6,15 +6,19 @@ import { comparisonSections, suppliers, totalRows } from '../data/mockProjects';
 export default function DashboardPage({ projectData, onGoProjects }) {
   const [selectedVendor, setSelectedVendor] = useState("A Display");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const isFailureScenario = Boolean(projectData.failureScenario);
+  const projectId = projectData.projectId || "PV-2025-0421";
   const [openSections, setOpenSections] = useState(() =>
     comparisonSections.reduce((sections, section) => ({
       ...sections,
-      [section.id]: section.defaultOpen,
+      [section.id]: isFailureScenario ? true : section.defaultOpen,
     }), { total: true })
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectionFinalized, setSelectionFinalized] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
+  const [followupVisible, setFollowupVisible] = useState(false);
+  const [prosOpen, setProsOpen] = useState(true);
 
   const toggleSection = (sectionId) => {
     setOpenSections((current) => ({
@@ -29,7 +33,9 @@ export default function DashboardPage({ projectData, onGoProjects }) {
     }
     if (status === "needsReview") return <Badge tone="gray">검토 필요</Badge>;
     if (status === "parseFail") return <Badge tone="orange">수정 필요</Badge>;
-    if (status === "warning") return <Badge tone="orange">확인 필요</Badge>;
+    if (status === "warning") return <Badge tone="red">경고</Badge>;
+    if (status === "included") return <Badge tone="green">포함</Badge>;
+    if (status === "separate") return <Badge tone="gray">별도</Badge>;
     return null;
   };
 
@@ -48,6 +54,7 @@ export default function DashboardPage({ projectData, onGoProjects }) {
   const confirmSelection = () => {
     setConfirmOpen(false);
     setSelectionFinalized(true);
+    setFollowupVisible(true);
     setToastVisible(true);
     window.setTimeout(() => setToastVisible(false), 3200);
   };
@@ -68,7 +75,7 @@ export default function DashboardPage({ projectData, onGoProjects }) {
           <span className="breadcrumb-muted">프로젝트 목록</span>
           <span className="breadcrumb-arrow">›</span>
           <span className="breadcrumb-current">
-            프로젝트 <b>PV-2025-0421</b>
+            프로젝트 <b>{projectId}</b>
           </span>
         </div>
         <div className="user-zone">
@@ -85,7 +92,7 @@ export default function DashboardPage({ projectData, onGoProjects }) {
       <main className="dashboard">
         <section className="project-head">
           <div className="project-title">
-            <h1>프로젝트 PV-2025-0421</h1>
+            <h1>프로젝트 {projectId}</h1>
             <button className="icon-button" type="button">✎</button>
             <Badge>{projectData.projectName}</Badge>
           </div>
@@ -140,6 +147,22 @@ export default function DashboardPage({ projectData, onGoProjects }) {
           </div>
         </section>
 
+        {isFailureScenario && (
+          <section className="failure-scenario-panel">
+            <div>
+              <b>실패 상태 UI 점검용 mock 데이터</b>
+              <span>업로드 실패, OCR 일부 실패, 파싱 실패, 총액 미확정, LLM fallback이 어떻게 보이는지 확인하는 프로젝트입니다.</span>
+            </div>
+            <div className="failure-state-row">
+              <Badge tone="red">업로드 실패</Badge>
+              <Badge tone="red">OCR 일부 실패</Badge>
+              <Badge tone="orange">수정 필요</Badge>
+              <Badge tone="gray">총액 미확정</Badge>
+              <Badge tone="orange">LLM fallback</Badge>
+            </div>
+          </section>
+        )}
+
         <div className="content-grid">
           <div className="main-column">
             <section className="panel supplier-panel">
@@ -167,11 +190,17 @@ export default function DashboardPage({ projectData, onGoProjects }) {
                     <div className="supplier-foot">
                       <div>
                         <small>제출 상태</small>
-                        <span className="submitted">○ {supplier.submitted}</span>
+                        <span className={isFailureScenario && supplier.id === "c" ? "submitted submitted-warning" : "submitted"}>
+                          {isFailureScenario && supplier.id === "c"
+                            ? "△ OCR 일부 실패 · 2개 항목 수정 필요"
+                            : `○ ${supplier.submitted}`}
+                        </span>
                       </div>
                       <div>
                         <small>과거 성과</small>
                         <div className="badge-row">
+                          {isFailureScenario && supplier.id === "b" && <Badge tone="orange">파싱 신뢰도 낮음</Badge>}
+                          {isFailureScenario && supplier.id === "c" && <Badge tone="gray">총액 미확정</Badge>}
                           {supplier.badges.map((badge, index) => (
                             <Badge tone={index === 0 ? "orange" : "green"} key={badge}>
                               {badge}
@@ -198,6 +227,7 @@ export default function DashboardPage({ projectData, onGoProjects }) {
                 <Badge tone="green">최저가</Badge>
                 <Badge tone="gray">검토 필요</Badge>
                 <Badge tone="orange">수정 필요</Badge>
+                <Badge tone="red">경고</Badge>
               </div>
               <div className="table-wrap accordion-wrap">
                 <table className="compare-table">
@@ -283,27 +313,37 @@ export default function DashboardPage({ projectData, onGoProjects }) {
           <aside className="side-column">
             <section className="panel ai-panel">
               <h2>✦ AI 근거 요약</h2>
+              {isFailureScenario && (
+                <div className="fallback-notice">
+                  AI 설명 생성이 일시적으로 실패해 기본 규칙 기반 요약을 표시합니다.
+                </div>
+              )}
               <p>
-                A Display는 가격, 납기, 스펙 일치율에서 가장 우수합니다.
-                BrightSign Korea는 전문성은 높으나 가격과 납기가 열위입니다.
-                VisionTech는 스펙 일부 불일치와 미기재 항목이 있어 신중한 확인이 필요합니다.
+                {isFailureScenario
+                  ? "A Display는 필수 항목 대부분이 정상 추출되었습니다. BrightSign Korea는 일부 금액 항목의 파싱 신뢰도가 낮고, VisionTech는 OCR 일부 실패와 총액 미확정 상태라 최저가 비교에서 제외해야 합니다."
+                  : "A Display는 가격, 납기, 스펙 일치율에서 가장 우수합니다. BrightSign Korea는 전문성은 높으나 가격과 납기가 열위입니다. VisionTech는 스펙 일부 불일치와 미기재 항목이 있어 신중한 확인이 필요합니다."}
               </p>
-              <div className="side-title">공급사 장단점 <span>⌃</span></div>
-              <div className="pros-list">
-                {suppliers.map((supplier) => (
-                  <div className="pros-item" key={supplier.name}>
-                    <div className="pros-brand">
-                      <span className={`supplier-logo ${supplier.logoClass}`}>{supplier.logo}</span>
-                      <b>{supplier.name}</b>
+              <button className="side-title side-title-button" onClick={() => setProsOpen((open) => !open)} type="button">
+                <span>공급사 장단점</span>
+                <b>{prosOpen ? "⌃" : "›"}</b>
+              </button>
+              {prosOpen && (
+                <div className="pros-list">
+                  {suppliers.map((supplier) => (
+                    <div className="pros-item" key={supplier.name}>
+                      <div className="pros-brand">
+                        <span className={`supplier-logo ${supplier.logoClass}`}>{supplier.logo}</span>
+                        <b>{supplier.name}</b>
+                      </div>
+                      <div>
+                        <div>장점: {supplier.strengths}</div>
+                        <div>단점: {supplier.weakness}</div>
+                      </div>
+                      <span>›</span>
                     </div>
-                    <div>
-                      <div>장점: {supplier.strengths}</div>
-                      <div>단점: {supplier.weakness}</div>
-                    </div>
-                    <span>›</span>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             <div className="side-split">
@@ -397,8 +437,16 @@ export default function DashboardPage({ projectData, onGoProjects }) {
           {selectedVendor}가 최종 선정 업체로 확정되었습니다.
         </div>
       )}
-      {selectionFinalized && (
+      {selectionFinalized && followupVisible && (
         <div className="selection-followup">
+          <button
+            aria-label="선정 완료 안내 닫기"
+            className="selection-followup-close"
+            onClick={() => setFollowupVisible(false)}
+            type="button"
+          >
+            ×
+          </button>
           <b>{selectedVendor}가 최종 선정 업체로 확정되었습니다.</b>
           <span>프로젝트 상태가 검토 완료로 변경되었습니다.</span>
           <div>

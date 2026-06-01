@@ -41,6 +41,9 @@ const suppliers = [
       installWork: "₩ 2,000,000",
       materials: "포함",
       travelCost: "포함",
+      other: "₩ 0",
+      software: "₩ 0",
+      content: "₩ 0",
       leadTime: "2025-05-15 (23일)",
       warrantyPeriod: "3년 (패널 3년)",
       asMethod: "현장 방문",
@@ -94,6 +97,9 @@ const suppliers = [
       installWork: "₩ 1,600,000",
       materials: "확인 필요",
       travelCost: "별도 청구",
+      other: "₩ 0",
+      software: "₩ 320,000",
+      content: "₩ 0",
       leadTime: "2025-05-22 (30일)",
       warrantyPeriod: "3년 (패널 3년)",
       asMethod: "택배 수리",
@@ -147,6 +153,9 @@ const suppliers = [
       installWork: "별도 ₩ 1,200,000",
       materials: "미기재",
       travelCost: "확인 필요",
+      other: "₩ 0",
+      software: "₩ 0",
+      content: "미기재",
       leadTime: "—",
       warrantyPeriod: "확인 필요",
       asMethod: "미기재",
@@ -175,54 +184,110 @@ const amountDetailRows = [
   ["설치비", "installationCost"],
 ];
 
-const comparisonSections = [
+const compareSectionMeta = [
   {
     id: "requiredInfo",
-    title: "필수정보",
+    title: "섹션 0 — 회사 정보",
     defaultOpen: true,
-    rows: [
-      { label: "업력", key: "years" },
-      { label: "회사 위치", key: "location" },
-    ],
   },
   {
     id: "hardware",
     title: "섹션 1 — 하드웨어 품목",
     defaultOpen: true,
-    rows: [
-      { label: "스크린 크기(mm)", key: "screenSize" },
-      { label: "해상도", key: "resolution" },
-      { label: "Type", key: "moduleType" },
-      { label: "Pixel Pitch", key: "pixelPitch" },
-      { label: "소비전력(kW)", key: "power" },
-      { label: "밝기(cd/m2)", key: "brightness" },
-      { label: "Refresh Rate", key: "refreshRate" },
-      { label: "무상유지보수 기간", key: "freeMaintenance" },
-    ],
   },
   {
-    id: "installation",
-    title: "섹션 2 — 설치 시공비",
+    id: "quoteItems",
+    title: "섹션 2 — 견적 항목별 금액",
     defaultOpen: false,
-    rows: [
-      { label: "설치 공사비", key: "installWork", statusBySupplier: { b: "bestPrice" } },
-      { label: "자재비 (케이블·브라켓 등)", key: "materials", statusBySupplier: { b: "parseFail", c: "needsReview" } },
-      { label: "출장비", key: "travelCost", statusBySupplier: { b: "warning", c: "parseFail" } },
-    ],
   },
   {
     id: "conditions",
     title: "섹션 3 — 기타 조건",
     defaultOpen: false,
-    rows: [
-      { label: "납기", key: "leadTime", statusBySupplier: { a: "bestValue", c: "needsReview" } },
-      { label: "제품 보증 기간", key: "warrantyPeriod", statusBySupplier: { a: "bestValue", c: "parseFail" } },
-      { label: "A/S 방식", key: "asMethod", statusBySupplier: { c: "needsReview" } },
-      { label: "설치 위치", key: "installLocation" },
-      { label: "특이사항", key: "notes", statusBySupplier: { c: "warning" } },
-    ],
   },
 ];
+
+const comparisonRows = [
+  { sectionId: "requiredInfo", label: "업력", key: "years", source: "MASTER" },
+  { sectionId: "requiredInfo", label: "매출액 (3년 평균)", key: "avgRevenue", source: "MASTER" },
+  { sectionId: "requiredInfo", label: "프로젝트 수 (3년 평균)", key: "avgProjects", source: "MASTER" },
+  { sectionId: "requiredInfo", label: "회사 위치", key: "location", source: "MASTER" },
+  { sectionId: "hardware", label: "스크린 크기(mm)", key: "screenSize", category: "DISPLAY" },
+  { sectionId: "hardware", label: "해상도", key: "resolution", category: "DISPLAY" },
+  { sectionId: "hardware", label: "Type", key: "moduleType", category: "DISPLAY" },
+  { sectionId: "hardware", label: "Pixel Pitch", key: "pixelPitch", category: "DISPLAY" },
+  { sectionId: "hardware", label: "소비전력(kW)", key: "power", category: "DISPLAY" },
+  { sectionId: "hardware", label: "밝기(cd/m2)", key: "brightness", category: "DISPLAY" },
+  { sectionId: "hardware", label: "Refresh Rate", key: "refreshRate", category: "DISPLAY" },
+  {
+    sectionId: "hardware",
+    label: "무상유지보수 기간",
+    key: "freeMaintenance",
+    category: "ETC",
+    emphasize: true,
+    statusBySupplier: { c: "warning" },
+  },
+  {
+    sectionId: "quoteItems",
+    label: "디스플레이 H/W",
+    key: "displayHw",
+    category: "DISPLAY",
+    statusBySupplier: { b: "bestPrice" },
+  },
+  {
+    sectionId: "quoteItems",
+    label: "시스템 장비",
+    key: "systemEquipment",
+    category: "PLAYER",
+    statusBySupplier: { b: "bestPrice" },
+  },
+  {
+    sectionId: "quoteItems",
+    label: "설치 공사비",
+    key: "installWork",
+    category: "INSTALL",
+    statusBySupplier: { a: "included", b: "included", c: "separate" },
+  },
+  {
+    sectionId: "quoteItems",
+    label: "자재비 (케이블·브라켓 등)",
+    key: "materials",
+    category: "CABLE",
+    statusBySupplier: { a: "included", b: "parseFail", c: "needsReview" },
+  },
+  {
+    sectionId: "quoteItems",
+    label: "출장비",
+    key: "travelCost",
+    category: "ETC",
+    statusBySupplier: { a: "included", b: "separate", c: "parseFail" },
+  },
+  { sectionId: "quoteItems", label: "기타", key: "other", category: "ETC" },
+  {
+    sectionId: "quoteItems",
+    label: "소프트웨어",
+    key: "software",
+    category: "SOFTWARE",
+    statusBySupplier: { b: "warning" },
+  },
+  {
+    sectionId: "quoteItems",
+    label: "콘텐츠",
+    key: "content",
+    category: "ETC",
+    statusBySupplier: { c: "needsReview" },
+  },
+  { sectionId: "conditions", label: "납기", key: "leadTime", statusBySupplier: { a: "bestValue", c: "needsReview" } },
+  { sectionId: "conditions", label: "제품 보증 기간", key: "warrantyPeriod", statusBySupplier: { a: "bestValue", c: "parseFail" } },
+  { sectionId: "conditions", label: "A/S 방식", key: "asMethod", statusBySupplier: { c: "needsReview" } },
+  { sectionId: "conditions", label: "설치 위치", key: "installLocation" },
+  { sectionId: "conditions", label: "특이사항", key: "notes", statusBySupplier: { c: "warning" } },
+];
+
+const comparisonSections = compareSectionMeta.map((section) => ({
+  ...section,
+  rows: comparisonRows.filter((row) => row.sectionId === section.id),
+}));
 
 const totalRows = [
   { label: "견적 총액", key: "totalQuote", statusBySupplier: { b: "bestPrice", c: "needsReview" } },
@@ -262,6 +327,30 @@ function makeProjectFromData(data, id) {
 
 const sampleProjects = [
   {
+    id: "PV-2026-0601",
+    name: "실패 상태 UI 점검용 견적 비교",
+    status: "진행 중",
+    statusTone: "orange",
+    desc: "업로드 실패, OCR 일부 실패, 파싱 실패, 총액 미확정, LLM fallback 상태 확인용 mock",
+    meta: ["실패 상태 UI", "공급사 3개", "테스트 데이터"],
+    data: {
+      ...initialProjectData,
+      projectId: "PV-2026-0601",
+      companyName: "하이디플 테스트 고객사",
+      location: "서울 강남구 테스트룸",
+      projectName: "실패 상태 UI 점검용 견적 비교",
+      currentStage: "진행 중",
+      projectDate: "2026-06-01",
+      usage: "OCR/파싱/LLM 실패 상태 표시 검증",
+      displaySize: "커브드 W12,000mm x H3,000mm",
+      quantity: "1",
+      budgetAmount: "100,000,000",
+      operationTime: "24/7",
+      reviewPreset: "균형 추천",
+      failureScenario: true,
+    },
+  },
+  {
     id: "PV-2025-0421",
     name: "삼성전자 본사 로비 사이니지 구축",
     status: "검토 중",
@@ -270,6 +359,7 @@ const sampleProjects = [
     meta: ["D-2", "120M 이하", "공급사 3개"],
     data: {
       ...initialProjectData,
+      projectId: "PV-2025-0421",
       companyName: "삼성전자 반도체",
       location: "수원 사업장 회의실",
       projectName: "삼성전자 본사 로비 사이니지 구축",
@@ -289,6 +379,7 @@ const sampleProjects = [
     meta: ["D-5", "80M 이하", "공급사 4개"],
     data: {
       ...initialProjectData,
+      projectId: "PV-2025-0418",
       companyName: "현대자동차",
       location: "전시장",
       projectName: "현대자동차 전시장 인터랙티브 키오스크",
@@ -307,6 +398,7 @@ const sampleProjects = [
     meta: ["95M", "절감 7.2%", "A Display 선정"],
     data: {
       ...initialProjectData,
+      projectId: "PV-2025-0402",
       companyName: "LG화학",
       location: "연구소 회의실",
       projectName: "LG화학 연구소 회의실 디스플레이",
@@ -322,6 +414,7 @@ export {
   suppliers,
   requiredRows,
   amountDetailRows,
+  comparisonRows,
   comparisonSections,
   totalRows,
   initialProjectData,

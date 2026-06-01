@@ -5,8 +5,23 @@ import FlowTopbar from '../components/FlowTopbar';
 export default function ProjectListPage({ projects, onCreate, onOpenDashboard, onEditProject, onDeleteProjects }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [openMenuId, setOpenMenuId] = useState("");
+  const [activeFilter, setActiveFilter] = useState("전체");
+  const [searchTerm, setSearchTerm] = useState("");
   const completedCount = projects.filter((project) => project.status === "완료").length;
   const activeCount = projects.length - completedCount;
+  const filteredProjects = projects.filter((project) => {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+    const matchesSearch =
+      !normalizedSearch ||
+      project.id.toLowerCase().includes(normalizedSearch) ||
+      project.name.toLowerCase().includes(normalizedSearch);
+
+    if (!matchesSearch) return false;
+    if (activeFilter === "전체") return true;
+    if (activeFilter === "진행 중") return project.status !== "완료";
+    return project.status === activeFilter;
+  });
+  const filterOptions = ["전체", "진행 중", "검토 중", "완료"];
 
   const toggleSelected = (projectId) => {
     setSelectedIds((current) =>
@@ -65,11 +80,21 @@ export default function ProjectListPage({ projects, onCreate, onOpenDashboard, o
         </section>
 
         <section className="project-tools">
-          <input placeholder="프로젝트명 또는 ID 검색" />
-          <button className="chip active" type="button">전체</button>
-          <button className="chip" type="button">작성 중</button>
-          <button className="chip" type="button">검토 중</button>
-          <button className="chip" type="button">완료</button>
+          <input
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="프로젝트명 또는 ID 검색"
+            value={searchTerm}
+          />
+          {filterOptions.map((filter) => (
+            <button
+              className={`chip ${activeFilter === filter ? "active" : ""}`}
+              key={filter}
+              onClick={() => setActiveFilter(filter)}
+              type="button"
+            >
+              {filter}
+            </button>
+          ))}
           <button
             className="chip danger-chip"
             disabled={selectedIds.length === 0}
@@ -92,7 +117,7 @@ export default function ProjectListPage({ projects, onCreate, onOpenDashboard, o
         </section>
 
         <section className="project-card-grid">
-          {projects.map((project) => (
+          {filteredProjects.map((project) => (
             <article
               className="history-card"
               key={project.id}
@@ -133,6 +158,11 @@ export default function ProjectListPage({ projects, onCreate, onOpenDashboard, o
               </div>
             </article>
           ))}
+          {filteredProjects.length === 0 && (
+            <div className="empty-project-result">
+              조건에 맞는 프로젝트가 없습니다.
+            </div>
+          )}
 
         </section>
       </main>
