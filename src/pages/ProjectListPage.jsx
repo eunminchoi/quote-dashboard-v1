@@ -92,11 +92,6 @@ export default function ProjectListPage({ projects, onCreate, onOpenDashboard, o
         </section>
 
         <section className="project-card-grid">
-          <button className="new-project-card" onClick={onCreate} type="button">
-            <b>+</b>
-            <span>새 프로젝트 생성</span>
-            <small>요구사항 입력 후 견적서를 업로드합니다.</small>
-          </button>
           {projects.map((project) => (
             <article
               className="history-card"

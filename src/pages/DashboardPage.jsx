@@ -1,16 +1,49 @@
 import { useState } from 'react';
 import Badge from '../components/Badge';
-import TableCell from '../components/TableCell';
 import ReviewDrawer from '../components/ReviewDrawer';
-import { suppliers, requiredRows, amountDetailRows } from '../data/mockProjects';
+import { comparisonSections, suppliers, totalRows } from '../data/mockProjects';
 
 export default function DashboardPage({ projectData, onGoProjects }) {
   const [selectedVendor, setSelectedVendor] = useState("A Display");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [amountDetailsOpen, setAmountDetailsOpen] = useState(false);
+  const [openSections, setOpenSections] = useState(() =>
+    comparisonSections.reduce((sections, section) => ({
+      ...sections,
+      [section.id]: section.defaultOpen,
+    }), { total: true })
+  );
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectionFinalized, setSelectionFinalized] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
+
+  const toggleSection = (sectionId) => {
+    setOpenSections((current) => ({
+      ...current,
+      [sectionId]: !current[sectionId],
+    }));
+  };
+
+  const getStatusBadge = (status) => {
+    if (status === "bestPrice" || status === "bestValue") {
+      return <Badge tone="green">{status === "bestPrice" ? "최저가" : "우위"}</Badge>;
+    }
+    if (status === "needsReview") return <Badge tone="gray">검토 필요</Badge>;
+    if (status === "parseFail") return <Badge tone="orange">수정 필요</Badge>;
+    if (status === "warning") return <Badge tone="orange">확인 필요</Badge>;
+    return null;
+  };
+
+  const renderCompareCell = (supplier, row) => {
+    const status = row.statusBySupplier?.[supplier.id];
+    const value = supplier.comparison[row.key] || "—";
+
+    return (
+      <div className={`compare-cell ${status ? `cell-${status}` : ""}`}>
+        <span className={status === "bestPrice" ? "price-best" : ""}>{value}</span>
+        {getStatusBadge(status)}
+      </div>
+    );
+  };
 
   const confirmSelection = () => {
     setConfirmOpen(false);
@@ -161,11 +194,10 @@ export default function DashboardPage({ projectData, onGoProjects }) {
                 <button className="button button-small" type="button">⊙ 행 근거 보기</button>
               </div>
               <div className="legend">
-                <Badge tone="green">최저가</Badge>
                 <Badge>AI 추천</Badge>
-                <Badge tone="orange">확인 필요</Badge>
-                <Badge tone="gray">미기재</Badge>
-                <Badge tone="gray">해당 없음</Badge>
+                <Badge tone="green">최저가</Badge>
+                <Badge tone="gray">검토 필요</Badge>
+                <Badge tone="orange">수정 필요</Badge>
               </div>
               <div className="table-wrap accordion-wrap">
                 <table className="compare-table">
@@ -182,45 +214,60 @@ export default function DashboardPage({ projectData, onGoProjects }) {
                   </thead>
                 </table>
 
-                <table className="compare-table compare-required-table">
-                  <tbody>
-                    {requiredRows.map(([label, rowIndex, kind]) => (
-                      <tr className={kind === "amount" ? "required-amount-row" : ""} key={label}>
-                        <td>
-                          <div className="required-label">
-                            <span>{label}</span>
-                            {kind === "amount" && <Badge tone="blue">핵심 비교</Badge>}
-                          </div>
-                        </td>
-                        {suppliers.map((supplier) => (
-                          <td key={supplier.name + label}>
-                            <TableCell supplier={supplier} rowIndex={rowIndex} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                {comparisonSections.map((section) => (
+                  <div className="compare-section" key={section.id}>
+                    <button
+                      className="compare-section-toggle"
+                      onClick={() => toggleSection(section.id)}
+                      type="button"
+                    >
+                      <span>{section.title}</span>
+                      <b>{openSections[section.id] ? "⌃" : "›"}</b>
+                    </button>
 
-                <div className="compare-section">
+                    {openSections[section.id] && (
+                      <table className="compare-table compare-section-table">
+                        <tbody>
+                          {section.rows.map((row) => (
+                            <tr key={row.label}>
+                              <td>{row.label}</td>
+                              {suppliers.map((supplier) => (
+                                <td key={supplier.name + row.label}>
+                                  {renderCompareCell(supplier, row)}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                ))}
+
+                <div className="compare-section total-section">
                   <button
                     className="compare-section-toggle"
-                    onClick={() => setAmountDetailsOpen((current) => !current)}
+                    onClick={() => toggleSection("total")}
                     type="button"
                   >
-                    <span>견적금액 상세 항목</span>
-                    <b>{amountDetailsOpen ? "⌃" : "›"}</b>
+                    <span>합계 행</span>
+                    <b>{openSections.total ? "⌃" : "›"}</b>
                   </button>
 
-                  {amountDetailsOpen && (
-                    <table className="compare-table compare-section-table">
+                  {openSections.total && (
+                    <table className="compare-table compare-section-table compare-total-table">
                       <tbody>
-                        {amountDetailRows.map(([label, rowIndex]) => (
-                          <tr key={label}>
-                            <td>{label}</td>
+                        {totalRows.map((row) => (
+                          <tr className="required-amount-row" key={row.label}>
+                            <td>
+                              <div className="required-label">
+                                <span>{row.label}</span>
+                                <Badge tone="blue">핵심 비교</Badge>
+                              </div>
+                            </td>
                             {suppliers.map((supplier) => (
-                              <td key={supplier.name + label}>
-                                <TableCell supplier={supplier} rowIndex={rowIndex} />
+                              <td key={supplier.name + row.label}>
+                                {renderCompareCell(supplier, row)}
                               </td>
                             ))}
                           </tr>

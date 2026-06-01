@@ -709,6 +709,35 @@ button {
   padding-left: 18px;
 }
 
+.compare-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.compare-cell > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cell-bestValue > span:first-child {
+  color: #15803d;
+  font-weight: 800;
+}
+
+.cell-needsReview > span:first-child {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.cell-parseFail > span:first-child,
+.cell-warning > span:first-child {
+  color: #d97706;
+  font-weight: 800;
+}
+
 .table-cell-content {
   justify-content: center;
   gap: 7px;

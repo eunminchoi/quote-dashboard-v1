@@ -8,7 +8,7 @@ export default function ProjectCreatePage({ projectData, onProjectDataChange, on
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const steps = [
     ["기본 정보", "회사명, 위치, 일정"],
-    ["요구사항", "용도, 예산, 우선순위"],
+    ["요구사항", "스펙, 예산, 우선순위"],
     ["견적서 업로드", "공급사별 파일 첨부"],
   ];
 
@@ -87,6 +87,21 @@ export default function ProjectCreatePage({ projectData, onProjectDataChange, on
                   />
                 </label>
                 <label>
+                  <span>활용 용도 및 디스플레이 요구사항</span>
+                  <input
+                    onChange={(event) => updateProject("usage", event.target.value)}
+                    value={projectData.usage}
+                  />
+                </label>
+                <label>
+                  <span>프로젝트 일정</span>
+                  <input
+                    onChange={(event) => updateProject("projectDate", event.target.value)}
+                    type="date"
+                    value={projectData.projectDate}
+                  />
+                </label>
+                <label>
                   <span>현재 단계</span>
                   <select
                     onChange={(event) => updateProject("currentStage", event.target.value)}
@@ -98,14 +113,6 @@ export default function ProjectCreatePage({ projectData, onProjectDataChange, on
                     <option>발주 직전</option>
                   </select>
                 </label>
-                <label>
-                  <span>프로젝트 일정</span>
-                  <input
-                    onChange={(event) => updateProject("projectDate", event.target.value)}
-                    type="date"
-                    value={projectData.projectDate}
-                  />
-                </label>
               </div>
             </div>
           )}
@@ -113,15 +120,8 @@ export default function ProjectCreatePage({ projectData, onProjectDataChange, on
           {step === 2 && (
             <div className="wizard-content">
               <h2>고객 요구사항</h2>
-              <p>공급사 비교에 필요한 용도, 스펙, 우선순위를 정리합니다.</p>
+              <p>공급사 비교에 필요한 스펙, 예산, 우선순위를 정리합니다.</p>
               <div className="form-grid">
-                <label className="full-field">
-                  <span>활용 용도 및 디스플레이 요구사항</span>
-                  <input
-                    onChange={(event) => updateProject("usage", event.target.value)}
-                    value={projectData.usage}
-                  />
-                </label>
                 <label>
                   <span>디스플레이 크기</span>
                   <select
