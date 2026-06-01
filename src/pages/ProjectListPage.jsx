@@ -8,7 +8,8 @@ export default function ProjectListPage({ projects, onCreate, onOpenDashboard, o
   const [activeFilter, setActiveFilter] = useState("전체");
   const [searchTerm, setSearchTerm] = useState("");
   const completedCount = projects.filter((project) => project.status === "완료").length;
-  const activeCount = projects.length - completedCount;
+  const activeCount = projects.filter((project) => project.status === "진행 중").length;
+  const reviewCount = projects.filter((project) => project.status === "검토 중").length;
   const filteredProjects = projects.filter((project) => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
     const matchesSearch =
@@ -18,7 +19,6 @@ export default function ProjectListPage({ projects, onCreate, onOpenDashboard, o
 
     if (!matchesSearch) return false;
     if (activeFilter === "전체") return true;
-    if (activeFilter === "진행 중") return project.status !== "완료";
     return project.status === activeFilter;
   });
   const filterOptions = ["전체", "진행 중", "검토 중", "완료"];
@@ -72,6 +72,10 @@ export default function ProjectListPage({ projects, onCreate, onOpenDashboard, o
           <article>
             <b className="blue-text">{activeCount}</b>
             <span>진행 중</span>
+          </article>
+          <article>
+            <b className="orange-text">{reviewCount}</b>
+            <span>검토 중</span>
           </article>
           <article>
             <b className="green-text">{completedCount}</b>

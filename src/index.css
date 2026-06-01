@@ -424,7 +424,7 @@ button {
 }
 
 .supplier-card {
-  min-height: 134px;
+  min-height: 166px;
   padding: 12px;
   border: 1px solid #d7dde8;
   border-radius: 7px;
@@ -503,10 +503,21 @@ button {
 }
 
 .supplier-card p {
-  margin: 11px 0 12px;
+  margin: 9px 0 12px;
   color: #334155;
   font-size: 13px;
   line-height: 1.45;
+}
+
+.supplier-cost-badges {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.supplier-cost-badges small {
+  color: #64748b;
+  font-size: 11px;
 }
 
 .supplier-foot {
@@ -777,12 +788,12 @@ button {
 }
 
 .cell-parseFail > span:first-child {
-  color: #d97706;
+  color: #b91c1c;
   font-weight: 800;
 }
 
 .cell-warning > span:first-child {
-  color: #b91c1c;
+  color: #d97706;
   font-weight: 800;
 }
 
@@ -1412,7 +1423,7 @@ textarea {
 
 .flow-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 22px;
 }
@@ -1429,9 +1440,9 @@ textarea {
 }
 
 .flow-stats article {
-  min-height: 110px;
+  min-height: 104px;
   border-radius: 10px;
-  padding: 19px 20px;
+  padding: 17px 18px;
 }
 
 .flow-stats b {
@@ -1454,6 +1465,10 @@ textarea {
 
 .green-text {
   color: #16a34a !important;
+}
+
+.orange-text {
+  color: #d97706 !important;
 }
 
 .project-tools {

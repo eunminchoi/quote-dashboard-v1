@@ -32,16 +32,38 @@ export default function DashboardPage({ projectData, onGoProjects }) {
       return <Badge tone="green">{status === "bestPrice" ? "최저가" : "우위"}</Badge>;
     }
     if (status === "needsReview") return <Badge tone="gray">검토 필요</Badge>;
-    if (status === "parseFail") return <Badge tone="orange">수정 필요</Badge>;
-    if (status === "warning") return <Badge tone="red">경고</Badge>;
+    if (status === "parseFail") return <Badge tone="red">수정 필요</Badge>;
+    if (status === "warning") return <Badge tone="orange">확인 필요</Badge>;
     if (status === "included") return <Badge tone="green">포함</Badge>;
     if (status === "separate") return <Badge tone="gray">별도</Badge>;
     return null;
   };
 
+  const getSupplierCostBadge = (supplier, key, label) => {
+    const row = comparisonSections
+      .flatMap((section) => section.rows)
+      .find((item) => item.key === key);
+    const status = row?.statusBySupplier?.[supplier.id];
+    const value = supplier.comparison[key] || "";
+
+    if (status === "included" || value.includes("포함")) {
+      return <Badge tone="green" key={key}>{label} 포함</Badge>;
+    }
+    if (status === "separate" || value.includes("별도")) {
+      return <Badge tone="gray" key={key}>{label} 별도</Badge>;
+    }
+    if (status === "parseFail") {
+      return <Badge tone="red" key={key}>{label} 수정 필요</Badge>;
+    }
+    if (status === "warning" || value.includes("확인")) {
+      return <Badge tone="orange" key={key}>{label} 확인 필요</Badge>;
+    }
+    return null;
+  };
+
   const renderCompareCell = (supplier, row) => {
     const status = row.statusBySupplier?.[supplier.id];
-    const value = supplier.comparison[row.key] || "—";
+    const value = status === "parseFail" ? "OCR 분석 실패" : supplier.comparison[row.key] || "—";
 
     return (
       <div className={`compare-cell ${status ? `cell-${status}` : ""}`}>
@@ -156,7 +178,7 @@ export default function DashboardPage({ projectData, onGoProjects }) {
             <div className="failure-state-row">
               <Badge tone="red">업로드 실패</Badge>
               <Badge tone="red">OCR 일부 실패</Badge>
-              <Badge tone="orange">수정 필요</Badge>
+              <Badge tone="red">수정 필요</Badge>
               <Badge tone="gray">총액 미확정</Badge>
               <Badge tone="orange">LLM fallback</Badge>
             </div>
@@ -184,6 +206,13 @@ export default function DashboardPage({ projectData, onGoProjects }) {
                       </div>
                       <div className="fit">
                         적합도 <b className={supplier.fitClass}>{supplier.fit}%</b>
+                      </div>
+                    </div>
+                    <div className="supplier-cost-badges">
+                      <small>비용 조건</small>
+                      <div className="badge-row">
+                        {getSupplierCostBadge(supplier, "installWork", "설치 공사비")}
+                        {getSupplierCostBadge(supplier, "travelCost", "출장비")}
                       </div>
                     </div>
                     <p>{supplier.summary}</p>
@@ -226,8 +255,8 @@ export default function DashboardPage({ projectData, onGoProjects }) {
                 <Badge>AI 추천</Badge>
                 <Badge tone="green">최저가</Badge>
                 <Badge tone="gray">검토 필요</Badge>
-                <Badge tone="orange">수정 필요</Badge>
-                <Badge tone="red">경고</Badge>
+                <Badge tone="red">수정 필요</Badge>
+                <Badge tone="orange">확인 필요</Badge>
               </div>
               <div className="table-wrap accordion-wrap">
                 <table className="compare-table">
